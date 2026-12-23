@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/car-buying/quote-schema.json",
+  "title": "Dealer Out-the-Door Quote",
+  "description": "Structured extraction of one dealer's written quote. Use null for anything the dealer did not state; never infer a missing fee or tax. All money values in USD.",
+  "type": "object",
+  "required": [
+    "dealer",
+    "quote_date",
+    "vehicle",
+    "line_items",
+    "stated_otd",
+    "completeness"
+  ],
+  "properties": {
+    "dealer": {
+      "type": "object",
+      "required": ["name", "contact_name", "contact_email", "stock_number", "vin"],
+      "properties": {
+        "name": { "type": "string" },
+        "contact_name": { "type": ["string", "null"] },
+        "contact_email": { "type": ["string", "null"] },
+        "stock_number": { "type": ["string", "null"] },
+        "vin": { "type": ["string", "null"] },
+        "distance_miles": { "type": ["number", "null"] }
+      }
+    },
+    "quote_date": { "type": "string", "format": "date" },
+    "quote_valid_until": { "type": ["string", "null"], "format": "date" },
+    "vehicle": {
+      "type": "object",
+      "required": ["year", "make", "model", "trim"],
+      "properties": {
+        "year": { "type": "integer" },
+        "make": { "type": "string" },
+        "model": { "type": "string" },
+        "trim": { "type": "string" },
+        "drivetrain": { "type": ["string", "null"] },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "msrp": { "type": ["number", "null"] },
+        "destination": { "type": ["number", "null"] },
+        "trim_verified_against_vin": { "type": ["boolean", "null"] }
+      }
+    },
+    "line_items": {
+      "type": "object",
+      "required": [
+        "negotiated_vehicle_price",
+        "dealer_discount",
+        "rebates",
+        "doc_fee",
+        "other_fees",
+        "add_ons",
+        "sales_tax",
+        "title_registration",
+        "computed_otd"
+      ],
+      "properties": {
+        "negotiated_vehicle_price": { "type": ["number", "null"], "description": "Vehicle selling price before rebates, excluding tax/title/reg." },
+        "dealer_discount": { "type": ["number", "null"], "description": "Discount below MSRP, separate from manufacturer rebates." },
+        "rebates": {
+          "type": "array",
+          "description": "Itemized manufacturer/customer rebates. Each needs eligibility and expiry before counting it.",
+          "items": {
+            "type": "object",
+            "required": ["name", "amount", "eligibility", "requires_captive_financing", "expires"],
+            "properties": {
+              "name": { "type": "string" },
+              "amount": { "type": "number" },
+              "eligibility": { "type": ["string", "null"] },
+              "requires_captive_financing": { "type": ["boolean", "null"] },
+              "expires": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "rebates_total": { "type": ["number", "null"] },
+        "doc_fee": { "type": ["number", "null"] },
+        "other_fees": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "amount", "removable"],
+            "properties": {
+              "name": { "type": "string" },
+              "amount": { "type": "number" },
+              "removable": { "type": ["boolean", "null"] }
+            }
+          }
+        },
+        "add_ons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "amount", "installed_on_unit"],
+            "properties": {
+              "name": { "type": "string" },
+              "amount": { "type": "number" },
+              "installed_on_unit": { "type": ["boolean", "null"] },
+              "removable": { "type": ["boolean", "null"] }
+            }
+          }
+        },
+        "sales_tax": { "type": ["number", "null"] },
+        "title_registration": { "type": ["number", "null"] },
+        "computed_otd": {
+          "type": ["number", "null"],
+          "description": "Agent-recomputed total = negotiated_vehicle_price + doc_fee + other_fees + add_ons + sales_tax + title_registration - rebates_total. Never copy the dealer's arithmetic."
+        },
+        "dealer_stated_otd": { "type": ["number", "null"] }
+      }
+    },
+    "stated_otd": { "type": ["number", "null"] },
+    "financing": {
+      "type": ["object", "null"],
+      "properties": {
+        "type": { "type": ["string", "null"], "enum": ["loan", "lease", null] },
+        "apr": { "type": ["number", "null"] },
+        "money_factor": { "type": ["number", "null"] },
+        "term_months": { "type": ["integer", "null"] },
+        "down_payment": { "type": ["number", "null"] },
+        "monthly_payment": { "type": ["number", "null"] },
+        "total_of_payments": { "type": ["number", "null"] },
+        "residual_percent": { "type": ["number", "null"] },
+        "acquisition_fee": { "type": ["number", "null"] },
+        "disposition_fee": { "type": ["number", "null"] },
+        "miles_per_year": { "type": ["integer", "null"] },
+        "due_at_signing": { "type": ["number", "null"] }
+      }
+    },
+    "trade_in": {
+      "type": ["object", "null"],
+      "properties": {
+        "allowance": { "type": ["number", "null"] },
+        "payoff": { "type": ["number", "null"] },
+        "net_equity": { "type": ["number", "null"] }
+      }
+    },
+    "completeness": {
+      "type": "object",
+      "required": ["is_itemized_otd", "missing_fields", "flags"],
+      "properties": {
+        "is_itemized_otd": { "type": "boolean" },
+        "is_monthly_payment_only": { "type": "boolean" },
+        "tax_title_reg_included": { "type": "boolean" },
+        "missing_fields": { "type": "array", "items": { "type": "string" } },
+        "flags": {
+          "type": "array",
+          "description": "e.g. payment_only_reply, add_on_injected, rebate_eligibility_unclear, vin_mismatch, phone_deflection, visit_deflection, rate_markup_risk, spot_delivery_language",
+          "items": { "type": "string" }
+        },
+        "notes": { "type": "string" }
+      }
+    },
+    "raw_source": {
+      "type": ["object", "null"],
+      "properties": {
+        "email_file": { "type": ["string", "null"] },
+        "retrieved_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    }
+  }
+}

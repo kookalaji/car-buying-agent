@@ -1,0 +1,50 @@
+{
+  "dealer": {
+    "name": "EXAMPLE MOTORS (synthetic)",
+    "contact_name": "Synthetic Contact",
+    "contact_email": null,
+    "stock_number": "000000",
+    "vin": "00000000000000000",
+    "distance_miles": 12
+  },
+  "quote_date": "2026-12-23",
+  "quote_valid_until": "2026-12-31",
+  "vehicle": {
+    "year": 2026,
+    "make": "Example",
+    "model": "Model",
+    "trim": "Trim",
+    "drivetrain": "FWD",
+    "options": [],
+    "msrp": 40000,
+    "destination": 0,
+    "trim_verified_against_vin": true
+  },
+  "line_items": {
+    "negotiated_vehicle_price": 38500,
+    "dealer_discount": 1500,
+    "rebates": [
+      {"name": "Loyalty", "amount": 1000, "eligibility": "same-brand owner", "requires_captive_financing": false, "expires": "2026-12-31"},
+      {"name": "Cash", "amount": 1000, "eligibility": "everyone", "requires_captive_financing": false, "expires": "2026-12-31"}
+    ],
+    "rebates_total": 2000,
+    "doc_fee": 599,
+    "other_fees": [],
+    "add_ons": [],
+    "sales_tax": 2400,
+    "title_registration": 350,
+    "computed_otd": null,
+    "dealer_stated_otd": 39849
+  },
+  "stated_otd": 39849,
+  "financing": null,
+  "trade_in": null,
+  "completeness": {
+    "is_itemized_otd": true,
+    "is_monthly_payment_only": false,
+    "tax_title_reg_included": true,
+    "missing_fields": [],
+    "flags": [],
+    "notes": "Synthetic example for testing deal_math.py; not a real quote."
+  }
+}
